@@ -97,32 +97,33 @@
        "color" can be: success | failure | pending | info
        Set OPEN_IN_NEW_TAB to true if you want links to open in a new tab.
     ------------------------------------------------------------------- */
+    var REDIRECT_URL = "https://uat.onebanc.ai/partner/hook";
     var OPEN_IN_NEW_TAB = false;
 
     var GROUPS = [
       {
         title: "EKYC",
         items: [
-          { label: "EKYC Success", color: "success", url: "https://example.com/ekyc/success" },
-          { label: "EKYC Failed",  color: "failure", url: "https://example.com/ekyc/failed" }
+          { label: "EKYC Success", color: "success", url: REDIRECT_URL },
+          { label: "EKYC Failed",  color: "failure", url: REDIRECT_URL }
         ]
       },
       {
         title: "CKYC",
         items: [
-          { label: "CKYC Success",   color: "success", url: "https://example.com/ckyc/success" },
-          { label: "CKYC Failed",    color: "failure", url: "https://example.com/ckyc/failed" },
-          { label: "CKYC Pending",   color: "pending", url: "https://example.com/ckyc/pending" },
-          { label: "CKYC Not Found", color: "info",    url: "https://example.com/ckyc/not-found" },
-          { label: "CKYC Rejected",  color: "failure", url: "https://example.com/ckyc/rejected" }
+          { label: "CKYC Success",   color: "success", url: REDIRECT_URL },
+          { label: "CKYC Failed",    color: "failure", url: REDIRECT_URL },
+          { label: "CKYC Pending",   color: "pending", url: REDIRECT_URL },
+          { label: "CKYC Not Found", color: "info",    url: REDIRECT_URL },
+          { label: "CKYC Rejected",  color: "failure", url: REDIRECT_URL }
         ]
       },
       {
         title: "VKYC",
         items: [
-          { label: "VKYC Success",  color: "success", url: "https://example.com/vkyc/success" },
-          { label: "VKYC Rejected", color: "failure", url: "https://example.com/vkyc/rejected" },
-          { label: "VKYC Failure",  color: "failure", url: "https://example.com/vkyc/failure" }
+          { label: "VKYC Success",  color: "success", url: REDIRECT_URL },
+          { label: "VKYC Rejected", color: "failure", url: REDIRECT_URL },
+          { label: "VKYC Failure",  color: "failure", url: REDIRECT_URL }
         ]
       }
     ];
