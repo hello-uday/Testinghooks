@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KYC Status Redirect Console</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --success: #16a34a;
+      --failure: #dc2626;
+      --pending: #d97706;
+      --info: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px 64px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { font-size: 1.6rem; margin: 0 0 4px; }
+    .sub { color: var(--muted); margin: 0 0 28px; font-size: 0.95rem; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    section h2 {
+      font-size: 1.05rem;
+      margin: 0 0 14px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    button.status-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+    button.status-btn:hover { filter: brightness(1.12); }
+    button.status-btn:active { transform: scale(0.97); }
+    button.status-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    button.success { background: var(--success); }
+    button.failure { background: var(--failure); }
+    button.pending { background: var(--pending); }
+    button.info    { background: var(--info); }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #000;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>KYC Status Redirect Console</h1>
+    <p class="sub">Click a status to open its redirect link.</p>
+    <div id="app"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ------------------------------------------------------------------
+       CONFIG: replace every "url" below with your real redirect link.
+       "color" can be: success | failure | pending | info
+       Set OPEN_IN_NEW_TAB to true if you want links to open in a new tab.
+    ------------------------------------------------------------------- */
+    var OPEN_IN_NEW_TAB = false;
+
+    var GROUPS = [
+      {
+        title: "EKYC",
+        items: [
+          { label: "EKYC Success", color: "success", url: "https://example.com/ekyc/success" },
+          { label: "EKYC Failed",  color: "failure", url: "https://example.com/ekyc/failed" }
+        ]
+      },
+      {
+        title: "CKYC",
+        items: [
+          { label: "CKYC Success",   color: "success", url: "https://example.com/ckyc/success" },
+          { label: "CKYC Failed",    color: "failure", url: "https://example.com/ckyc/failed" },
+          { label: "CKYC Pending",   color: "pending", url: "https://example.com/ckyc/pending" },
+          { label: "CKYC Not Found", color: "info",    url: "https://example.com/ckyc/not-found" },
+          { label: "CKYC Rejected",  color: "failure", url: "https://example.com/ckyc/rejected" }
+        ]
+      },
+      {
+        title: "VKYC",
+        items: [
+          { label: "VKYC Success",  color: "success", url: "https://example.com/vkyc/success" },
+          { label: "VKYC Rejected", color: "failure", url: "https://example.com/vkyc/rejected" },
+          { label: "VKYC Failure",  color: "failure", url: "https://example.com/vkyc/failure" }
+        ]
+      }
+    ];
+
+    /* ------------------------------ Render ------------------------------ */
+    var app = document.getElementById("app");
+    var toast = document.getElementById("toast");
+    var toastTimer = null;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove("show");
+      }, 1800);
+    }
+
+    function go(item) {
+      if (!item.url || item.url.indexOf("http") !== 0) {
+        showToast("No valid link set for " + item.label);
+        return;
+      }
+      if (OPEN_IN_NEW_TAB) {
+        window.open(item.url, "_blank", "noopener");
+      } else {
+        window.location.href = item.url;
+      }
+    }
+
+    GROUPS.forEach(function (group) {
+      var section = document.createElement("section");
+      var heading = document.createElement("h2");
+      heading.textContent = group.title;
+      section.appendChild(heading);
+
+      var grid = document.createElement("div");
+      grid.className = "grid";
+
+      group.items.forEach(function (item) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "status-btn " + item.color;
+        btn.textContent = item.label;
+        btn.addEventListener("click", function () { go(item); });
+        grid.appendChild(btn);
+      });
+
+      section.appendChild(grid);
+      app.appendChild(section);
+    });
+  </script>
+</body>
+</html>
